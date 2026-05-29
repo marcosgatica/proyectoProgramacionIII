@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Inicio - Sistema Hospitalario</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #f4f7f6;
+            margin: 0;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            min-height: 100vh;
+        }
+        
+        h1 { color: #2c3e50; margin-top: 50px; font-size: 2.5em; text-align: center; }
+        p.subtitle { color: #7f8c8d; font-size: 1.2em; margin-bottom: 50px; text-align: center; }
+        
+        .menu-container {
+            display: flex;
+            gap: 30px;
+            flex-wrap: wrap;
+            justify-content: center;
+            max-width: 1000px;
+        }
+        
+        .menu-card {
+            background: white;
+            padding: 40px 20px;
+            border-radius: 12px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+            width: 260px;
+            text-align: center;
+            text-decoration: none;
+            color: inherit;
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+            border-bottom: 5px solid transparent;
+        }
+        
+        .menu-card:hover {
+            transform: translateY(-8px);
+            box-shadow: 0 10px 20px rgba(0,0,0,0.15);
+        }
+
+        /* Colores distintivos para cada tarjeta al pasar el cursor */
+        .card-dashboard:hover { border-bottom-color: #e74c3c; } /* Rojo */
+        .card-doctores:hover { border-bottom-color: #3498db; }  /* Azul */
+        .card-citas:hover { border-bottom-color: #2ecc71; }     /* Verde */
+        
+        .menu-icon { font-size: 4em; margin-bottom: 15px; }
+        .menu-title { font-size: 1.3em; font-weight: bold; color: #34495e; margin-bottom: 15px; }
+        .menu-desc { font-size: 0.95em; color: #666; line-height: 1.5; }
+    </style>
+</head>
+<body>
+    <h1>🏥 Sistema de Gestión Hospitalaria</h1>
+    <p class="subtitle">Seleccione el módulo al que desea ingresar</p>
+
+    <div class="menu-container">
+        <a href="dashboard.html" class="menu-card card-dashboard">
+            <div class="menu-icon">🚑</div>
+            <div class="menu-title">Panel de Triage</div>
+            <div class="menu-desc">Registra pacientes de urgencia y visualiza el árbol de prioridad.</div>
+        </a>
+        
+        <a href="doctores.html" class="menu-card card-doctores">
+            <div class="menu-icon">👨‍⚕️</div>
+            <div class="menu-title">Directorio Médico</div>
+            <div class="menu-desc">Accede al listado de doctores, especialidades y datos de contacto.</div>
+        </a>
+        
+        <a href="citas.html" class="menu-card card-citas">
+            <div class="menu-icon">📅</div>
+            <div class="menu-title">Gestión de Citas</div>
+            <div class="menu-desc">Programa nuevas citas médicas o revisa la agenda en las listas enlazadas.</div>
+        </a>
+    </div>
+</body>
+</html>

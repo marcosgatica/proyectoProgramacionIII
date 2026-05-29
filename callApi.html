@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <title>Hospital - Citas Médicas</title>
+    <style>
+        body { font-family: Arial, sans-serif; background-color: #f4f7f6; padding: 20px; }
+        .contenedor { max-width: 600px; margin: 0 auto; background: white; padding: 20px; border-radius: 8px; box-shadow: 0 0 10px rgba(0,0,0,0.1); }
+        h1 { color: #2c3e50; text-align: center; }
+        button { background-color: #3498db; color: white; border: none; padding: 10px 20px; cursor: pointer; border-radius: 5px; width: 100%; font-size: 16px;}
+        button:hover { background-color: #2980b9; }
+        ul { list-style-type: none; padding: 0; }
+        li { background: #ecf0f1; margin: 5px 0; padding: 10px; border-radius: 4px; border-left: 5px solid #e74c3c;}
+    </style>
+</head>
+<body>
+
+<div class="contenedor">
+    <h1>🏥 Panel de Urgencias (Triaje)</h1>
+    <p>Haz clic en el botón para que el Árbol Binario ordene a los pacientes extraídos de MySQL.</p>
+    
+    <button onclick="obtenerUrgencias()">Cargar Pacientes por Prioridad</button>
+    
+    <ul id="lista-pacientes">
+        </ul>
+</div>
+
+<script>
+    // Esta función llama a tu API en Python
+    async function obtenerUrgencias() {
+        const listaHTML = document.getElementById('lista-pacientes');
+        listaHTML.innerHTML = '<li>Cargando datos...</li>';
+
+        try {
+            // Hacemos la petición a la ruta de tu API
+            const respuesta = await fetch('http://localhost:8000/urgencias');
+            const datos = await respuesta.json();
+
+            listaHTML.innerHTML = ''; // Limpiamos la lista
+
+            // Recorremos el arreglo que nos devolvió Python y lo mostramos
+            datos.pacientes_ordenados.forEach(paciente => {
+                let li = document.createElement('li');
+                li.textContent = paciente;
+                listaHTML.appendChild(li);
+            });
+
+        } catch (error) {
+            listaHTML.innerHTML = '<li>Error al conectar con la API. Verifica que Uvicorn esté corriendo.</li>';
+        }
+    }
+</script>
+
+</body>
+</html>

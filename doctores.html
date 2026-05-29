@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Directorio Médico</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #f4f7f6;
+            margin: 0;
+            padding: 20px;
+            color: #333;
+        }
+        .header { text-align: center; margin-bottom: 30px; }
+        h1 { color: #2c3e50; }
+        
+        .grid-doctores {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+            gap: 20px;
+            max-width: 1000px;
+            margin: 0 auto;
+        }
+        
+        .doctor-card {
+            background: white;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+            text-align: center;
+            border-top: 5px solid #3498db;
+        }
+        
+        .icon { font-size: 3em; margin-bottom: 10px; }
+        .nombre { font-size: 1.2em; font-weight: bold; color: #2980b9; }
+        .especialidad { color: #7f8c8d; margin-top: 5px; }
+        
+        .btn-volver {
+            display: inline-block;
+            margin-top: 20px;
+            text-decoration: none;
+            color: white;
+            background-color: #95a5a6;
+            padding: 10px 20px;
+            border-radius: 5px;
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <h1>👨‍⚕️ Directorio Médico</h1>
+        <p>Listado de profesionales de la salud disponibles en el hospital.</p>
+        <a href="index.html" class="btn-volver">← Volver al Menú Principal</a>
+    </div>
+
+    <div class="grid-doctores" id="contenedor-doctores">
+        <p>Cargando médicos...</p>
+    </div>
+
+    <script>
+        async function cargarMedicos() {
+            const response = await fetch("http://localhost:8000/medicos");
+            const medicos = await response.json();
+            const contenedor = document.getElementById("contenedor-doctores");
+            contenedor.innerHTML = "";
+            
+            medicos.forEach(medico => {
+                contenedor.innerHTML += `
+                    <div class="doctor-card">
+                        <div class="icon">🧑‍⚕️</div>
+                        <div class="nombre">${medico.nombre}</div>
+                        <div class="especialidad">${medico.especialidad || 'Medicina General'}</div>
+                    </div>`;
+            });
+        }
+        window.onload = cargarMedicos;
+    </script>
+</body>
+</html>

@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard - Sistema Hospitalario</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #f4f7f6;
+            margin: 0;
+            padding: 20px;
+            color: #333;
+        }
+        h1 { text-align: center; color: #2c3e50; }
+        .container {
+            display: flex;
+            gap: 20px;
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+        .card {
+            background: white;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+            flex: 1;
+        }
+        h2 { border-bottom: 2px solid #3498db; padding-bottom: 5px; color: #2980b9; }
+        ul { list-style-type: none; padding: 0; }
+        li {
+            background: #ecf0f1;
+            margin: 5px 0;
+            padding: 10px;
+            border-radius: 4px;
+            font-weight: 500;
+        }
+        /* Colores dinámicos para urgencias */
+        .urgencia-1, .urgencia-2 { border-left: 5px solid #e74c3c; } /* Rojo (Grave) */
+        .urgencia-3 { border-left: 5px solid #f1c40f; } /* Amarillo (Medio) */
+        .urgencia-4, .urgencia-5 { border-left: 5px solid #2ecc71; } /* Verde (Leve) */
+        
+        form { display: flex; flex-direction: column; gap: 10px; }
+        input, select, button { padding: 10px; border-radius: 4px; border: 1px solid #ccc; }
+        button { background-color: #3498db; color: white; border: none; cursor: pointer; font-weight: bold; }
+        button:hover { background-color: #2980b9; }
+    </style>
+</head>
+<body>
+
+    <h1>🏥 Panel de Control - Urgencias y Citas</h1>
+
+    <div class="container">
+        <!-- Panel de Ingreso -->
+        <div class="card">
+            <h2>Ingresar Nuevo Paciente</h2>
+            <form id="form-urgencia">
+                <label>Nombre del Paciente:</label>
+                <input type="text" id="nombre" required placeholder="Ej. Juan Pérez">
+                
+                <label>Edad:</label>
+                <input type="number" id="edad" required placeholder="Ej. 30" min="0">
+                
+                <label>Nivel de Urgencia (1 = Más grave, 5 = Menos grave):</label>
+                <select id="nivel_urgencia">
+                    <option value="1">1 - Riesgo Vital</option>
+                    <option value="2">2 - Emergencia</option>
+                    <option value="3" selected>3 - Urgencia</option>
+                    <option value="4">4 - Menor Urgencia</option>
+                    <option value="5">5 - No Urgente</option>
+                </select>
+                
+                <button type="submit">Registrar en Triage</button>
+            </form>
+        </div>
+
+        <!-- Panel de Visualización del Árbol (Urgencias) -->
+        <div class="card">
+            <h2>Sala de Triage (Árbol Binario)</h2>
+            <button onclick="cargarUrgencias()" style="margin-bottom: 10px; width:100%">Actualizar Triage</button>
+            <ul id="lista-urgencias">
+                <li>Cargando pacientes...</li>
+            </ul>
+        </div>
+
+        <!-- Panel de Visualización de Citas -->
+        <div class="card">
+            <h2>Agenda del Médico (Lista Enlazada)</h2>
+            <select id="select-medico" style="margin-bottom: 10px; width:100%; box-sizing: border-box;">
+                <option value="">Cargando médicos...</option>
+            </select>
+            <button onclick="cargarAgenda()" style="margin-bottom: 10px; width:100%">Ver Agenda del Día</button>
+            <ul id="lista-agenda">
+                <li>Selecciona un médico y haz clic en el botón para cargar...</li>
+            </ul>
+        </div>
+    </div>
+
+    <script>
+        const API_URL = "http://localhost:8000";
+
+        // Enviar formulario (POST)
+        document.getElementById("form-urgencia").addEventListener("submit", async function(event) {
+            event.preventDefault();
+            const nombre = document.getElementById("nombre").value;
+            const edad = parseInt(document.getElementById("edad").value);
+            const nivel = parseInt(document.getElementById("nivel_urgencia").value);
+
+            await fetch(`${API_URL}/urgencias`, {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ nombre: nombre, edad: edad, nivel_urgencia: nivel })
+            });
+            
+            alert("Paciente registrado correctamente");
+            document.getElementById("form-urgencia").reset();
+            cargarUrgencias(); // Recargar la lista automáticamente
+        });
+
+        // Cargar Urgencias (GET)
+        async function cargarUrgencias() {
+            const response = await fetch(`${API_URL}/urgencias`);
+            const data = await response.json();
+            const ul = document.getElementById("lista-urgencias");
+            ul.innerHTML = "";
+            
+            data.pacientes_ordenados.forEach(pacienteStr => {
+                let li = document.createElement("li");
+                li.textContent = pacienteStr;
+                
+                // Pintar color leyendo el nivel de la cadena "[Nivel X]..."
+                if (pacienteStr.includes("[Nivel 1]") || pacienteStr.includes("[Nivel 2]")) li.className = "urgencia-1";
+                else if (pacienteStr.includes("[Nivel 3]")) li.className = "urgencia-3";
+                else li.className = "urgencia-4";
+                
+                ul.appendChild(li);
+            });
+        }
+
+        // Cargar Médicos al select
+        async function cargarMedicos() {
+            try {
+                const response = await fetch(`${API_URL}/medicos`);
+                const medicos = await response.json();
+                const selectMedico = document.getElementById("select-medico");
+                selectMedico.innerHTML = '<option value="">Seleccione un médico...</option>';
+                
+                medicos.forEach(m => {
+                    let option = `<option value="${m.id_medico}">${m.nombre} (${m.especialidad || 'General'})</option>`;
+                    selectMedico.innerHTML += option;
+                });
+            } catch (error) {
+                console.error("Error cargando médicos:", error);
+            }
+        }
+
+        // Cargar Agenda de un Médico (GET)
+        async function cargarAgenda() {
+            const idMedico = document.getElementById("select-medico").value;
+            const ul = document.getElementById("lista-agenda");
+            
+            if (!idMedico) {
+                ul.innerHTML = "<li>Por favor, seleccione un médico primero.</li>";
+                return;
+            }
+
+            const response = await fetch(`${API_URL}/agenda/${idMedico}`);
+            const data = await response.json();
+            ul.innerHTML = "";
+
+            if (data.agenda_del_dia.length === 0) {
+                ul.innerHTML = "<li>No hay citas para hoy.</li>";
+            }
+            
+            data.agenda_del_dia.forEach(citaStr => {
+                let li = document.createElement("li");
+                li.textContent = citaStr;
+                ul.appendChild(li);
+            });
+        }
+
+        // Cargar datos al abrir la página
+        window.onload = () => {
+            cargarUrgencias();
+            cargarMedicos();
+        };
+    </script>
+</body>
+</html>

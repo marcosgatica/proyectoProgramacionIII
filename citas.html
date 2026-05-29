@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gestión de Citas</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #f4f7f6; margin: 0; padding: 20px; color: #333;
+        }
+        .header { text-align: center; margin-bottom: 30px; }
+        h1 { color: #2c3e50; }
+        .container { display: flex; gap: 20px; max-width: 1000px; margin: 0 auto; }
+        .card { background: white; padding: 20px; border-radius: 8px; box-shadow: 0 4px 6px rgba(0,0,0,0.1); flex: 1; }
+        h2 { border-bottom: 2px solid #2ecc71; padding-bottom: 5px; color: #27ae60; }
+        
+        form { display: flex; flex-direction: column; gap: 10px; }
+        label { font-weight: bold; margin-top: 5px; }
+        select, input, button { padding: 10px; border-radius: 4px; border: 1px solid #ccc; font-size: 1em; }
+        button { background-color: #2ecc71; color: white; border: none; cursor: pointer; font-weight: bold; }
+        button:hover { background-color: #27ae60; }
+        
+        ul { list-style-type: none; padding: 0; }
+        li { background: #ecf0f1; margin: 5px 0; padding: 10px; border-radius: 4px; border-left: 5px solid #3498db; }
+        
+        .btn-volver {
+            display: inline-block; text-decoration: none; color: white;
+            background-color: #95a5a6; padding: 10px 20px; border-radius: 5px;
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <h1>📅 Gestión de Citas Médicas</h1>
+        <a href="index.html" class="btn-volver">← Volver al Menú Principal</a>
+    </div>
+
+    <div class="container">
+        <!-- Formulario para Nueva Cita -->
+        <div class="card">
+            <h2>Agendar Nueva Cita</h2>
+            <form id="form-cita">
+                <label>Seleccionar Paciente:</label>
+                <select id="paciente" required>
+                    <option value="">Cargando pacientes...</option>
+                </select>
+                
+                <label>Seleccionar Médico:</label>
+                <select id="medico" required>
+                    <option value="">Cargando médicos...</option>
+                </select>
+                
+                <label>Fecha de la Cita:</label>
+                <input type="date" id="fecha" required>
+                
+                <label>Hora de la Cita (ej. 14:30):</label>
+                <input type="time" id="hora" required>
+                
+                <button type="submit">Agendar Cita</button>
+            </form>
+        </div>
+
+        <!-- Consultar Agenda de un Médico -->
+        <div class="card">
+            <h2>Agenda del Día (Lista Enlazada)</h2>
+            <label>Médico a consultar:</label>
+            <select id="medico-consulta" onchange="cargarAgenda()">
+                <option value="">Seleccione un médico...</option>
+            </select>
+            
+            <button onclick="atenderSiguiente()" id="btn-atender" style="margin: 15px 0; width: 100%;" disabled>👨‍⚕️ Atender Siguiente Paciente</button>
+
+            <ul id="lista-agenda">
+                <li>Selecciona un médico para ver su agenda.</li>
+            </ul>
+        </div>
+    </div>
+
+    <script>
+        const API_URL = "http://localhost:8000";
+
+        // Cargar los selectores de Médicos y Pacientes al inicio
+        async function inicializarFormulario() {
+            try {
+                // Cargar Médicos
+                const resMedicos = await fetch(`${API_URL}/medicos`);
+                const medicos = await resMedicos.json();
+                const selectMedico = document.getElementById("medico");
+                const selectMedicoConsulta = document.getElementById("medico-consulta");
+                
+                selectMedico.innerHTML = '<option value="">Seleccione un médico...</option>';
+                selectMedicoConsulta.innerHTML = '<option value="">Seleccione un médico...</option>';
+                
+                medicos.forEach(m => {
+                    let option = `<option value="${m.id_medico}">${m.nombre} (${m.especialidad || 'General'})</option>`;
+                    selectMedico.innerHTML += option;
+                    selectMedicoConsulta.innerHTML += option;
+                });
+
+                // Cargar Pacientes
+                const resPacientes = await fetch(`${API_URL}/pacientes`);
+                const pacientes = await resPacientes.json();
+                const selectPaciente = document.getElementById("paciente");
+                
+                selectPaciente.innerHTML = '<option value="">Seleccione un paciente...</option>';
+                pacientes.forEach(p => {
+                    selectPaciente.innerHTML += `<option value="${p.id_paciente}">${p.nombre}</option>`;
+                });
+            } catch (error) {
+                console.error("Error cargando listas:", error);
+            }
+        }
+
+        // Enviar Nueva Cita (POST)
+        document.getElementById("form-cita").addEventListener("submit", async function(e) {
+            e.preventDefault();
+            const citaData = {
+                id_paciente: parseInt(document.getElementById("paciente").value),
+                id_medico: parseInt(document.getElementById("medico").value),
+                fecha: document.getElementById("fecha").value,
+                hora: document.getElementById("hora").value
+            };
+
+            await fetch(`${API_URL}/citas`, {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify(citaData)
+            });
+            
+            alert("Cita agendada correctamente");
+            cargarAgenda(); // Recargar la lista si el médico consultado es el mismo
+        });
+
+        // Cargar Agenda de Lista Enlazada (GET)
+        async function cargarAgenda() {
+            const idMedico = document.getElementById("medico-consulta").value;
+            const ul = document.getElementById("lista-agenda");
+            const btnAtender = document.getElementById("btn-atender");
+            
+            if (!idMedico) { 
+                ul.innerHTML = "<li>Selecciona un médico...</li>"; 
+                btnAtender.disabled = true;
+                return; 
+            }
+
+            const response = await fetch(`${API_URL}/agenda/${idMedico}`);
+            const data = await response.json();
+            
+            ul.innerHTML = "";
+            if (data.agenda_del_dia.length === 0) {
+                ul.innerHTML = "<li>Sin citas pendientes.</li>";
+                btnAtender.disabled = true;
+            } else {
+                btnAtender.disabled = false;
+                data.agenda_del_dia.forEach(citaStr => {
+                    ul.innerHTML += `<li>🕒 ${citaStr}</li>`;
+                });
+            }
+        }
+
+        // Eliminar / Atender el paciente de la lista
+        async function atenderSiguiente() {
+            const idMedico = document.getElementById("medico-consulta").value;
+            if (!idMedico) return;
+            
+            const response = await fetch(`${API_URL}/agenda/${idMedico}/atender`, {
+                method: "DELETE"
+            });
+            const data = await response.json();
+            
+            alert(data.mensaje);
+            cargarAgenda(); // Recargar la lista automáticamente tras atenderlo
+        }
+        window.onload = inicializarFormulario;
+    </script>
+</body>
+</html>
