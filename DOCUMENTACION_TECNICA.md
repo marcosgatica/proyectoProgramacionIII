@@ -1,4 +1,7 @@
 # Documentación Técnica - Sistema Hospitalario
+Marcos Javier Gatica Paz / Carné: 6990-24-13700
+Fatima del Rosario Pérez García / Carné: 6990-24-12755
+Brenda Alejandra Molina Pantay / Carné: 6990-24-9225
 
 Este documento detalla la arquitectura, el diseño de la base de datos, los endpoints de la API y la lógica interna de las estructuras de datos utilizadas en el Sistema de Gestión Hospitalaria.
 
